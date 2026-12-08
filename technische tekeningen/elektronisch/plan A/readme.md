@@ -1,10 +1,54 @@
 # Plan A - PCB
 
-Plan A gebruikt dezelfde componenten en pinout als plan B. Alleen het protoboard is vervangen door een eigen PCB van hetzelfde formaat (80 x 100 mm).
+Plan A gebruikt dezelfde componenten en pinout als plan B. Alleen het protoboard is vervangen door een eigen PCB van hetzelfde formaat (80 x 100 mm, 2 lagen).
 
-- `schema_planA.pdf`: elektronisch schema met dezelfde namen als plan B (MICROCONTROLLER1, DRV1, SENSOR1, BATTERIJ1, S1, DC-MOTOR1/2, LED1, R1) en de package (footprint) bij elk onderdeel
-- `pcb_planA.pdf` / `.png`: layout van de PCB (boven, onder, samen)
-- `kicad/`: KiCad 8 project (schema + PCB + eigen symbool- en footprintbibliotheek)
+| bestand | inhoud |
+|---|---|
+| `schema_planA.pdf` | elektronisch schema met de package (footprint) bij elk onderdeel |
+| `pcb_planA.pdf` / `pcb_planA.png` | layout van de PCB (boven, onder, samen) |
+| `gerber_preview_planA.png` | preview gerenderd uit de Gerbers en boorbestanden hieronder |
+| `gerber_planA_bestellen.zip` | Gerbers + boorbestanden, klaar om te uploaden bij JLCPCB of PCBWay |
+| `kicad/` | KiCad-project (schema, PCB, eigen symbool- en footprintbibliotheek) |
+| `kicad/gerber/` | dezelfde Gerbers en boorbestanden, los |
+| `kicad/drc_rapport.rpt` | DRC-rapport van de definitieve PCB |
+| `kicad/drc_rapport_eerste_controle.rpt` | DRC-rapport van de eerste controle (vóór de correcties) |
+
+## Fabricageklaar maken (uitgevoerd in KiCad 10.0.8)
+
+1. Footprints bijgewerkt vanuit de KiCad-bibliotheken (Extra > Footprints bijwerken vanuit bibliotheek): 0 fouten.
+2. Massavlak (GND-zone op B.Cu) gevuld.
+3. DRC uitgevoerd met "Alle zones hervullen" en "Testen op pariteit tussen printplaat en schema".
+4. Gerbers geplot (F.Cu, B.Cu, F/B.Mask, F/B.Paste, F/B.Silkscreen, Edge.Cuts, Gerber X2 + taakbestand).
+5. Boorbestanden gegenereerd (Excellon, mm, PTH en NPTH apart).
+
+## DRC-resultaat
+
+**Definitief (8/12/2026, KiCad 10.0.8): 0 overtredingen, 0 niet-verbonden pads, 0 pariteitsfouten tussen schema en PCB.**
+
+```
+** Found 0 DRC violations **
+** Found 0 unconnected pads **
+** Found 0 Footprint errors **
+```
+
+De eerste DRC gaf 35 overtredingen (2 fouten en 33 waarschuwingen) en 16 pariteitsmeldingen. Er waren geen kortsluitingen, geen te kleine afstanden tussen sporen en geen onderbroken verbindingen. Opgelost:
+
+| melding | oplossing |
+|---|---|
+| NPTH binnen afbakening (caster-gaten H3/H4 onder de ESP32) | afbakening (courtyard) van de ESP32 beperkt tot de 2 headerrijen: de module zit ±10 mm hoger op female headers, dus de schroeven van de caster passen eronder |
+| afbakeningen overlappen (H1-R1, H9-S1) | sensorgaten H1/H2 naar Y = 6.5 mm, tie-wrap-gaten H9/H10 naar (26.5; 54.5) en (53.5; 54.5) |
+| footprint komt niet overeen met bibliotheek (headers, R1, LED1, montagegaten) | footprints bijgewerkt vanuit de KiCad-bibliotheek |
+| silkscreen afgesneden door printplaatrand / over pads / overlappend | omtrek ESP32 binnen de rand gelegd, referenties DC-MOTOR1/2, R1 en LED1 verplaatst, silkscreen van SW1 rond de pads |
+| pariteit: niet-gebruikte pinnen zonder net | niet-gebruikte pinnen krijgen het net `unconnected-(...)` zoals in het schema |
+
+## Rijafstand van de modules
+
+| module | rijafstand in footprint | nagemeten op mijn exemplaar |
+|---|---|---|
+| ESP32 DevKit V1 (30 pin) | 25.4 mm (15 pinnen per rij, steek 2.54 mm) | nog in te vullen |
+| DRV8833 module (12 pin) | 12.7 mm (6 pinnen per rij, steek 2.54 mm) | nog in te vullen |
+
+Meting: van het midden van een pin in de ene rij tot het midden van de pin er recht tegenover.
 
 ## Aansluitingen (male pin headers 2.54 mm + Dupont-draad 22AWG)
 | header | pinnen |
@@ -17,10 +61,8 @@ Plan A gebruikt dezelfde componenten en pinout als plan B. Alleen het protoboard
 
 ESP32 en DRV8833 steken in female headers, zodat je ze uit plan B kan hergebruiken.
 
-## Openen en bestellen
-1. Open `kicad/linefollower_planA.kicad_pro` in KiCad 8 (gratis, kicad.org).
-2. Open de PCB-editor en druk op **B** om het GND-vlak op de onderzijde te vullen.
-3. Kies **Inspecteren > Design Rules Checker** en los eventuele meldingen op.
-4. Kies **Bestand > Fabricage-uitvoer > Gerbers** en daarna **Boorbestanden**. Zip de map en upload die bij JLCPCB of PCBWay.
+## Bestellen
+Upload `gerber_planA_bestellen.zip` bij JLCPCB of PCBWay: 2 lagen, 80 x 100 mm, 1.6 mm FR4, 1 oz koper, HASL. Alle onderdelen zijn THT en worden zelf gesoldeerd.
 
-Meet eerst met een schuifmaat na: de afstand tussen de pinrijen van de ESP32 (25.4 mm) en van de DRV8833 (12.7 mm), en de gaten van de sensor, de caster en de motorsteunen.
+## Openen in KiCad
+Open `kicad/linefollower_planA.kicad_pro` in KiCad 10 of nieuwer (gratis, kicad.org). De PCB is opgeslagen in het formaat van KiCad 10.
