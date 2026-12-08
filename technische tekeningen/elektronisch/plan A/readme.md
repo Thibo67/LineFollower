@@ -42,10 +42,8 @@ De eerste DRC gaf 35 overtredingen (2 fouten en 33 waarschuwingen) en 16 paritei
 | pariteit: niet-gebruikte pinnen zonder net | niet-gebruikte pinnen krijgen het net `unconnected-(...)` zoals in het schema |
 
 ## Rijafstand van de modules
-
-| module | rijafstand in footprint |
-| ESP32 DevKit V1 (30 pin) | 25.4 mm (15 pinnen per rij, steek 2.54 mm) |
-| DRV8833 module (12 pin) | 12.7 mm (6 pinnen per rij, steek 2.54 mm) |
+module: ESP32 DevKit V1 (30 pin) rijafstand : 25.4 mm (15 pinnen per rij, steek 2.54 mm) 
+module: DRV8833 module (12 pin) rijafstand  : 12.7 mm (6 pinnen per rij, steek 2.54 mm) 
 
 Meting: van het midden van een pin in de ene rij tot het midden van de pin er recht tegenover.
 
